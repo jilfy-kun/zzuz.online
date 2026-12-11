@@ -144,11 +144,14 @@ dialog input:focus { border-color: var(--accent); }
 .primary:hover { filter: brightness(1.1); }
 
 /* ---------- Consentement et pied de page ---------- */
-html:not([data-ads="on"]) .ad { display: none; }
-.consent { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(560px, 100% - 24px); z-index: 50; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
-.consent p { flex: 1 1 280px; }
-.cbtns { display: flex; gap: 8px; margin-left: auto; }
-.cbtns .ghost { color: var(--text); padding: 6px 14px; font-size: 13px; }
+html:not([data-ads="on"]) .ad, .ad.noad { display: none; }
+.adbox { overflow: hidden; }
+.consent { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.72); }
+.cbox { width: min(440px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+.cbox h2 { font-size: 18px; margin-bottom: 8px; }
+.cbox p { font-size: 14px; color: var(--muted); }
+.cbtns { display: flex; gap: 8px; margin-top: 20px; }
+.cbtns .ghost { flex: 1; color: var(--text); padding: 10px 14px; font-size: 14px; }
 .foot { padding: 0 0 32px; text-align: center; }
 .foot button { background: none; border: 0; color: var(--muted); font-size: 12px; text-decoration: underline; }
 .foot button:hover { color: var(--text); }
@@ -177,9 +180,8 @@ html:not([data-ads="on"]) .ad { display: none; }
     </form>
 
     <!-- EMPLACEMENT BANNIÈRE PUB HAUT (728x90) -->
-    <!-- Collez votre code pub (Adsterra, EthicalAds…) à l'intérieur du div ci-dessous, en remplaçant <script ...> par
-         <script type="text/plain" data-consent="ads" ...> : il ne s'exécutera qu'après l'accord du visiteur.
-         Les emplacements pub restent masqués tant que le visiteur n'a pas accepté. -->
+    <!-- Les codes Adsterra sont configurés dans le tableau ADS du script (en bas de page) : clé, taille et adresse du script de chaque emplacement.
+         Chaque pub est chargée dans son propre iframe, uniquement après l'accord du visiteur. -->
     <div class="ad" id="ad-top"><span class="ad-label">Publicité</span></div>
 
     <!-- ===== Zone centrale : raccourcis ===== -->
@@ -204,6 +206,7 @@ html:not([data-ads="on"]) .ad { display: none; }
     <div id="grp-2"></div>
 
     <!-- EMPLACEMENT BANNIÈRE PUB CATALOGUE 2 -->
+    <!-- Vide pour l'instant : renseignez "ad-cat-2" dans le tableau ADS pour l'activer. -->
     <div class="ad ad-wide" id="ad-cat-2"><span class="ad-label">Publicité</span></div>
 
     <div id="grp-3"></div>
@@ -215,12 +218,15 @@ html:not([data-ads="on"]) .ad { display: none; }
 
 <footer class="foot wrap"><button type="button" id="cManage">Gérer les cookies</button></footer>
 
-<!-- Bandeau de consentement : "Accepter" et "Refuser" ont le même poids visuel (exigence RGPD) -->
-<div class="consent" id="consent" role="dialog" aria-label="Cookies et publicités" hidden>
-  <p>Zzuz.online enregistre vos réglages sur votre appareil. Avec votre accord, des partenaires publicitaires peuvent aussi utiliser des cookies pour afficher des publicités.</p>
-  <div class="cbtns">
-    <button type="button" class="ghost" id="cNo">Refuser</button>
-    <button type="button" class="ghost" id="cYes">Accepter</button>
+<!-- Fenêtre de consentement bloquante : le visiteur doit choisir pour continuer. "Accepter" et "Refuser" ont le même poids visuel (exigence RGPD) -->
+<div class="consent" id="consent" role="dialog" aria-modal="true" aria-labelledby="cTitle" hidden>
+  <div class="cbox">
+    <h2 id="cTitle">Avant de continuer</h2>
+    <p>Zzuz.online enregistre vos réglages sur votre appareil. Avec votre accord, des partenaires publicitaires peuvent aussi utiliser des cookies pour afficher des publicités : elles financent le site.</p>
+    <div class="cbtns">
+      <button type="button" class="ghost" id="cNo">Refuser</button>
+      <button type="button" class="ghost" id="cYes">Accepter</button>
+    </div>
   </div>
 </div>
 
@@ -537,7 +543,55 @@ html:not([data-ads="on"]) .ad { display: none; }
      Aucun script publicitaire ne s'exécute avant l'accord du visiteur.
      Le choix est mémorisé ; "Gérer les cookies" (pied de page) permet de le changer. */
   var banner = $('#consent');
+  /* Tant que la fenêtre est ouverte, le reste de la page est bloqué (inert) et ne défile pas */
+  function showBanner() {
+    banner.hidden = false;
+    document.querySelectorAll('.wrap').forEach(function (w) { w.inert = true; });
+    document.body.style.overflow = 'hidden';
+    $('#cYes').focus();
+  }
+  function hideBanner() {
+    banner.hidden = true;
+    document.querySelectorAll('.wrap').forEach(function (w) { w.inert = false; });
+    document.body.style.overflow = '';
+  }
+  /* Emplacements Adsterra : id du div -> { src (script d'invocation), key, w, h }.
+     Mettre null pour laisser un emplacement vide (il reste masqué). */
+  var ADS = {
+    'ad-top': { key: 'e454d028d9b3efd13ab9ea713d7f5840', src: 'https://bauval.org/22/e454d028d9b3efd13ab9ea713d7f5840', w: 728, h: 90 },
+    'ad-cat-1': { key: '1764c232d3b4820fad62d65b178f83ee', src: 'https://bauval.org/22/1764c232d3b4820fad62d65b178f83ee', w: 300, h: 250 },
+    'ad-cat-2': null
+  };
+  /* Chaque pub vit dans son iframe : les variables atOptions de plusieurs pubs ne se mélangent pas.
+     Sur petit écran, l'iframe est réduit pour tenir dans la largeur. */
+  function mountAd(id) {
+    var cfg = ADS[id], slot = document.getElementById(id);
+    if (!slot) return;
+    if (!cfg) { slot.classList.add('noad'); return; }
+    if (slot.dataset.mounted) return;
+    slot.dataset.mounted = '1';
+    slot.textContent = '';
+    var box = mk('div', 'adbox'), fr = document.createElement('iframe');
+    fr.width = cfg.w; fr.height = cfg.h; fr.title = 'Publicité'; fr.scrolling = 'no';
+    fr.setAttribute('frameborder', '0');
+    fr.style.cssText = 'border:0;display:block;transform-origin:0 0';
+    var opts = { key: cfg.key, format: 'iframe', height: cfg.h, width: cfg.w, params: {} };
+    fr.srcdoc = '<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0">' +
+      '<script>atOptions = ' + JSON.stringify(opts) + ';<\/script>' +
+      '<script data-cfasync="false" src="' + cfg.src + '"><\/script></body></html>';
+    box.appendChild(fr); slot.appendChild(box);
+    function fit() {
+      var cw = slot.clientWidth;
+      if (!cw) return;
+      var f = Math.min(1, cw / cfg.w);
+      fr.style.transform = 'scale(' + f + ')';
+      box.style.width = Math.round(cfg.w * f) + 'px';
+      box.style.height = Math.round(cfg.h * f) + 'px';
+    }
+    fit(); window.addEventListener('resize', fit);
+  }
   function activateAds() {
+    Object.keys(ADS).forEach(mountAd);
     document.querySelectorAll('script[type="text/plain"][data-consent="ads"]').forEach(function (old) {
       var sc = document.createElement('script');
       Array.prototype.forEach.call(old.attributes, function (a) { if (a.name !== 'type') sc.setAttribute(a.name, a.value); });
@@ -548,7 +602,7 @@ html:not([data-ads="on"]) .ad { display: none; }
   function setConsent(v) {
     var was = store.get('ntp:consent', null);
     store.set('ntp:consent', v);
-    banner.hidden = true;
+    hideBanner();
     /* Retrait du consentement : on recharge pour couper les scripts déjà lancés */
     if (v === 'denied' && was === 'granted') { location.reload(); return; }
     root.dataset.ads = v === 'granted' ? 'on' : 'off';
@@ -556,10 +610,10 @@ html:not([data-ads="on"]) .ad { display: none; }
   }
   var consent = store.get('ntp:consent', null);
   root.dataset.ads = consent === 'granted' ? 'on' : 'off';
-  if (consent === 'granted') activateAds(); else if (consent !== 'denied') banner.hidden = false;
+  if (consent === 'granted') activateAds(); else if (consent !== 'denied') showBanner();
   $('#cYes').addEventListener('click', function () { setConsent('granted'); });
   $('#cNo').addEventListener('click', function () { setConsent('denied'); });
-  $('#cManage').addEventListener('click', function () { banner.hidden = false; });
+  $('#cManage').addEventListener('click', showBanner);
 
   renderShortcuts();
   renderCatalog();
