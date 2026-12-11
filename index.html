@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zzuz.online – Organize your browsing</title>
+<meta name="description" content="Zzuz.online : un nouvel onglet minimaliste pour organiser votre navigation. Recherche, raccourcis personnels et catalogue d'outils web modifiable.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#111113">
+<link rel="canonical" href="https://zzuz.online/">
+
+<!-- Open Graph (Facebook, WhatsApp, LinkedIn, Discord…) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zzuz.online">
+<meta property="og:title" content="Zzuz.online – Organize your browsing">
+<meta property="og:description" content="Recherche, raccourcis et catalogue d'outils web, dans un nouvel onglet minimaliste.">
+<meta property="og:url" content="https://zzuz.online/">
+<meta property="og:image" content="https://zzuz.online/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Zzuz.online – Organize your browsing">
+<meta name="twitter:description" content="Recherche, raccourcis et catalogue d'outils web, dans un nouvel onglet minimaliste.">
+<meta name="twitter:image" content="https://zzuz.online/og-image.png">
+
+<!-- Données structurées (Google) -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Zzuz.online","url":"https://zzuz.online/","description":"Nouvel onglet minimaliste : recherche, raccourcis personnels et catalogue d'outils web.","inLanguage":"fr","potentialAction":{"@type":"SearchAction","target":"https://duckduckgo.com/?q={search_term_string}","query-input":"required name=search_term_string"}}
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318181B'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%233B82F6'/%3E%3C/svg%3E">
+<script>
+/* Applique le thème avant le rendu pour éviter le flash */
+try { var t = localStorage.getItem('ntp:theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<style>
+/* ---------- Variables de thème ---------- */
+:root {
+  --bg: #111113; --card: #18181B; --line: #27272A;
+  --text: #F4F4F5; --muted: #A1A1AA; --accent: #3B82F6; --hover: #1F1F23;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --t: 120ms ease;
+}
+:root[data-theme="light"] {
+  --bg: #FAFAFA; --card: #FFFFFF; --line: #E4E4E7;
+  --text: #18181B; --muted: #71717A; --hover: #F4F4F5;
+}
+* { box-sizing: border-box; margin: 0; }
+html { color-scheme: dark; }
+html[data-theme="light"] { color-scheme: light; }
+body { background: var(--bg); color: var(--text); font: 15px/1.45 var(--font); min-height: 100vh; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { width: min(960px, 100% - 32px); margin-inline: auto; }
+
+/* ---------- Barre du haut ---------- */
+.top { display: flex; justify-content: flex-end; padding: 16px 0 0; }
+.ghost { background: none; border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; font-size: 13px; color: var(--muted); transition: var(--t); }
+.ghost:hover { color: var(--text); background: var(--hover); }
+
+/* ---------- Recherche ---------- */
+.hero { padding: clamp(24px, 9vh, 96px) 0 28px; }
+.brand { text-align: center; margin-bottom: 24px; }
+.brand h1 { font-size: clamp(30px, 5vw, 42px); font-weight: 650; letter-spacing: -0.03em; line-height: 1.1; }
+.brand p { color: var(--muted); margin-top: 6px; }
+.search { display: flex; align-items: center; max-width: 640px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; transition: var(--t); }
+.search:focus-within { border-color: var(--accent); }
+.search select { appearance: none; -webkit-appearance: none; background: none; border: 0; border-right: 1px solid var(--line); padding: 14px 12px 14px 16px; font-size: 13px; color: var(--muted); cursor: pointer; border-radius: 10px 0 0 10px; }
+.search select:hover { color: var(--text); }
+.search select option { background: var(--card); color: var(--text); }
+.search input { flex: 1; min-width: 0; background: none; border: 0; padding: 14px 16px; font-size: 16px; outline: none; }
+.search input::placeholder { color: var(--muted); }
+.go { align-self: stretch; border: 0; background: var(--accent); color: #fff; padding: 0 18px; border-radius: 0 9px 9px 0; font-size: 14px; font-weight: 500; transition: var(--t); }
+.go:hover { filter: brightness(1.12); }
+.kbd { margin-right: 12px; border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; font-size: 12px; color: var(--muted); }
+
+/* ---------- Emplacements publicitaires ---------- */
+.ad { display: flex; align-items: center; justify-content: center; width: 728px; max-width: 100%; min-height: 90px; margin: 24px auto 0; border: 1px dashed var(--line); border-radius: 6px; color: var(--muted); font-size: 11px; overflow: hidden; }
+.ad > :not(.ad-label) ~ .ad-label { display: none; }
+.ad:has(> :not(.ad-label)) { border-style: none; }
+.ad-wide { margin: 8px auto 32px; }
+
+/* ---------- Raccourcis ---------- */
+.shortcuts { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; max-width: 720px; margin: 28px auto 0; }
+.tile { position: relative; }
+.tile > a, .tile > button.add { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 14px 6px 10px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; transition: var(--t); font-size: 13px; }
+.tile > a:hover, .tile > button.add:hover { background: var(--hover); border-color: var(--muted); }
+.tile .name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile > button.add { color: var(--muted); height: 100%; justify-content: center; border-style: dashed; }
+.ico { width: 32px; height: 32px; border-radius: 6px; display: grid; place-items: center; background: var(--hover); border: 1px solid var(--line); font-weight: 600; font-size: 14px; color: var(--muted); overflow: hidden; flex: none; }
+.ico img { width: 20px; height: 20px; display: block; }
+.del { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border: 0; border-radius: 4px; background: var(--bg); color: var(--muted); font-size: 14px; line-height: 1; opacity: 0; transition: var(--t); }
+.ed { right: auto; left: 4px; }
+.tile:hover .del, .del:focus-visible { opacity: 1; }
+.del:hover { color: var(--text); }
+@media (hover: none) { .del { opacity: .7; } }
+
+/* ---------- Catalogue ---------- */
+.catalog { padding: 72px 0 64px; }
+.bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 8px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.tabs button { background: none; border: 0; border-radius: 6px; padding: 6px 10px; font-size: 14px; color: var(--muted); transition: var(--t); }
+.tabs button:hover { color: var(--text); background: var(--hover); }
+.tabs button[aria-pressed="true"] { color: var(--text); background: var(--hover); box-shadow: inset 0 -2px 0 var(--accent); }
+.filter { width: 200px; max-width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; font-size: 14px; outline: none; transition: var(--t); }
+.filter:focus { border-color: var(--accent); }
+.cat h2 { font-size: 13px; font-weight: 600; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.card { position: relative; display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 8px; transition: var(--t); min-width: 0; }
+.card:hover { background: var(--hover); border-color: var(--muted); }
+.card .link { display: flex; gap: 12px; align-items: center; padding: 12px; flex: 1; min-width: 0; }
+.card b { display: block; font-weight: 600; font-size: 14px; }
+.card span.d { display: block; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .txt { min-width: 0; }
+.cmini { position: absolute; top: 4px; right: 4px; display: flex; gap: 2px; opacity: 0; transition: var(--t); }
+.card:hover .cmini, .cmini:focus-within { opacity: 1; }
+.mini { width: 20px; height: 20px; border: 0; border-radius: 4px; background: var(--bg); color: var(--muted); font-size: 13px; line-height: 1; }
+.mini:hover { color: var(--text); }
+@media (hover: none) { .cmini { opacity: .7; } }
+.ghead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 28px 0 10px; }
+.ghead h2 { margin: 0; }
+.gtools { display: flex; gap: 4px; flex-wrap: wrap; }
+.sm { padding: 3px 8px; font-size: 12px; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.empty, .empty-g { color: var(--muted); font-size: 13px; }
+.empty { padding: 32px 0; text-align: center; font-size: 15px; }
+.reset { margin-top: 40px; text-align: center; }
+[hidden] { display: none !important; }
+
+/* ---------- Boîte de dialogue ---------- */
+dialog { margin: auto; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 20px; width: min(360px, 100% - 32px); }
+dialog::backdrop { background: rgba(0,0,0,.55); }
+dialog h3 { font-size: 15px; margin-bottom: 14px; }
+dialog label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+dialog input { display: block; width: 100%; margin-top: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; outline: none; color: var(--text); }
+dialog input:focus { border-color: var(--accent); }
+.err { color: #F87171; font-size: 13px; min-height: 18px; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.primary { background: var(--accent); border: 1px solid var(--accent); color: #fff; border-radius: 6px; padding: 5px 12px; font-size: 13px; }
+.primary:hover { filter: brightness(1.1); }
+
+/* ---------- Consentement et pied de page ---------- */
+html:not([data-ads="on"]) .ad { display: none; }
+.consent { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(560px, 100% - 24px); z-index: 50; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.consent p { flex: 1 1 280px; }
+.cbtns { display: flex; gap: 8px; margin-left: auto; }
+.cbtns .ghost { color: var(--text); padding: 6px 14px; font-size: 13px; }
+.foot { padding: 0 0 32px; text-align: center; }
+.foot button { background: none; border: 0; color: var(--muted); font-size: 12px; text-decoration: underline; }
+.foot button:hover { color: var(--text); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 560px) { .kbd { display: none; } .filter { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><button class="ghost" id="theme" type="button">Mode clair</button></div>
+
+  <!-- ===== Zone supérieure : marque + recherche ===== -->
+  <header class="hero">
+    <div class="brand"><h1>Zzuz.online</h1><p>Organize your browsing</p></div>
+    <form class="search" id="searchForm" role="search" autocomplete="off">
+      <select id="engine" aria-label="Moteur de recherche">
+        <option value="ddg">DuckDuckGo</option>
+        <option value="google">Google</option>
+        <option value="youtube">YouTube</option>
+        <option value="wiki">Wikipedia</option>
+      </select>
+      <input id="q" type="text" placeholder="Rechercher ou saisir une adresse" aria-label="Recherche" autofocus spellcheck="false">
+      <span class="kbd" aria-hidden="true">/</span>
+      <button class="go" type="submit">Rechercher</button>
+    </form>
+
+    <!-- EMPLACEMENT BANNIÈRE PUB HAUT (728x90) -->
+    <!-- Collez votre code pub (Adsterra, EthicalAds…) à l'intérieur du div ci-dessous, en remplaçant <script ...> par
+         <script type="text/plain" data-consent="ads" ...> : il ne s'exécutera qu'après l'accord du visiteur.
+         Les emplacements pub restent masqués tant que le visiteur n'a pas accepté. -->
+    <div class="ad" id="ad-top"><span class="ad-label">Publicité</span></div>
+
+    <!-- ===== Zone centrale : raccourcis ===== -->
+    <nav class="shortcuts" id="shortcuts" aria-label="Raccourcis"></nav>
+  </header>
+
+  <!-- ===== Zone inférieure : catalogue modifiable ===== -->
+  <main class="catalog">
+    <div class="bar">
+      <div class="tabs" id="tabs" role="group" aria-label="Groupes"></div>
+      <div class="tools">
+        <input class="filter" id="filter" type="search" placeholder="Filtrer les sites" aria-label="Filtrer les sites">
+        <button class="ghost" id="newGroup" type="button">Nouveau groupe</button>
+      </div>
+    </div>
+
+    <div id="grp-1"></div>
+
+    <!-- EMPLACEMENT BANNIÈRE PUB CATALOGUE 1 -->
+    <div class="ad ad-wide" id="ad-cat-1"><span class="ad-label">Publicité</span></div>
+
+    <div id="grp-2"></div>
+
+    <!-- EMPLACEMENT BANNIÈRE PUB CATALOGUE 2 -->
+    <div class="ad ad-wide" id="ad-cat-2"><span class="ad-label">Publicité</span></div>
+
+    <div id="grp-3"></div>
+
+    <p class="empty" id="empty" hidden></p>
+    <p class="reset"><button class="ghost sm" id="reset" type="button">Rétablir le catalogue par défaut</button></p>
+  </main>
+</div>
+
+<footer class="foot wrap"><button type="button" id="cManage">Gérer les cookies</button></footer>
+
+<!-- Bandeau de consentement : "Accepter" et "Refuser" ont le même poids visuel (exigence RGPD) -->
+<div class="consent" id="consent" role="dialog" aria-label="Cookies et publicités" hidden>
+  <p>Zzuz.online enregistre vos réglages sur votre appareil. Avec votre accord, des partenaires publicitaires peuvent aussi utiliser des cookies pour afficher des publicités.</p>
+  <div class="cbtns">
+    <button type="button" class="ghost" id="cNo">Refuser</button>
+    <button type="button" class="ghost" id="cYes">Accepter</button>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <form id="frm" autocomplete="off"></form>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Stockage (tolérant aux erreurs) ---------- */
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+
+  /* ---------- Thème ---------- */
+  var root = document.documentElement, themeBtn = $('#theme');
+  function applyTheme(t) {
+    root.dataset.theme = t;
+    themeBtn.textContent = t === 'dark' ? 'Mode clair' : 'Mode sombre';
+  }
+  applyTheme(store.get('ntp:theme', root.dataset.theme || 'dark'));
+  themeBtn.addEventListener('click', function () {
+    var t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(t); store.set('ntp:theme', t);
+  });
+
+  
+/* ---------- Icône : favicon du site, sinon initiale ---------- */
+  function icon(name, url) {
+    var box = document.createElement('span');
+    box.className = 'ico';
+    box.textContent = (name || '?').trim().charAt(0).toUpperCase();
+    var host;
+    try { host = new URL(url).hostname; } catch (e) { return box; }
+    /* Sources essayées dans l'ordre : Google, DuckDuckGo, favicon.ico du site */
+    var srcs = [
+      'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=64',
+      'https://icons.duckduckgo.com/ip3/' + encodeURIComponent(host) + '.ico',
+      'https://' + host + '/favicon.ico'
+    ];
+    var i = 0, img = new Image();
+    img.alt = ''; img.referrerPolicy = 'no-referrer';
+    img.onerror = function () { if (++i < srcs.length) img.src = srcs[i]; };
+    img.onload = function () {
+      if (img.naturalWidth > 1) { box.textContent = ''; box.appendChild(img); } else { img.onerror(); }
+    };
+    img.src = srcs[0];
+    return box;
+  }
+
+  
+/* ---------- Recherche + détection d'URL ---------- */
+  var ENGINES = {
+    ddg: 'https://duckduckgo.com/?q=',
+    google: 'https://www.google.com/search?q=',
+    youtube: 'https://www.youtube.com/results?search_query=',
+    wiki: 'https://fr.wikipedia.org/w/index.php?search='
+  };
+  var engineSel = $('#engine'), q = $('#q');
+  engineSel.value = store.get('ntp:engine', 'ddg');
+  if (!ENGINES[engineSel.value]) engineSel.value = 'ddg';
+  engineSel.addEventListener('change', function () { store.set('ntp:engine', engineSel.value); q.focus(); });
+
+  var HAS_SCHEME = /^https?:\/\//i;
+  var LOCAL = /^(localhost|(\d{1,3}\.){3}\d{1,3})(:\d{1,5})?([\/?#]\S*)?$/i;
+  var DOMAIN = /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(:\d{1,5})?([\/?#]\S*)?$/i;
+
+  /* Retourne une URL si la saisie ressemble à une adresse, sinon null */
+  function toUrl(s) {
+    if (/\s/.test(s)) return null;
+    if (HAS_SCHEME.test(s)) return s;
+    if (LOCAL.test(s)) return 'http://' + s;
+    if (DOMAIN.test(s)) return 'https://' + s;
+    return null;
+  }
+
+  /* Entrée ou bouton "Rechercher" : adresse -> ouverture directe, sinon recherche */
+  $('#searchForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = q.value.trim();
+    if (!v) return;
+    location.href = toUrl(v) || ENGINES[engineSel.value] + encodeURIComponent(v);
+  });
+
+  /* "/" focalise la recherche, Échap la quitte */
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target.tagName || '').toLowerCase();
+    var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
+    if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !$('#dlg').open) {
+      e.preventDefault(); q.focus(); q.select();
+    } else if (e.key === 'Escape' && e.target === q) { q.blur(); }
+  });
+
+  
+/* ---------- Utilitaires ---------- */
+  function mk(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+  function miniBtn(cls, text, label, fn) {
+    var b = mk('button', cls, text);
+    b.type = 'button'; b.setAttribute('aria-label', label);
+    b.addEventListener('click', fn);
+    return b;
+  }
+  function normUrl(raw) {
+    if (!HAS_SCHEME.test(raw)) raw = (LOCAL.test(raw) ? 'http://' : 'https://') + raw;
+    try { var u = new URL(raw); return u.hostname ? u.href : null; } catch (e) { return null; }
+  }
+
+  /* ---------- Formulaire générique (boîte de dialogue) ----------
+     fields : [{ key, label, value, placeholder, required, max }]
+     onOk(valeurs) : retourne un message d'erreur, ou rien si tout est bon */
+  var dlg = $('#dlg'), frm = $('#frm');
+  function openForm(title, fields, okLabel, onOk) {
+    frm.textContent = '';
+    frm.appendChild(mk('h3', '', title));
+    var inputs = {};
+    fields.forEach(function (f) {
+      var l = mk('label', '', f.label);
+      var inp = document.createElement('input');
+      inp.type = 'text'; inp.maxLength = f.max || 80; inp.required = !!f.required;
+      inp.placeholder = f.placeholder || ''; inp.value = f.value || '';
+      l.appendChild(inp); frm.appendChild(l); inputs[f.key] = inp;
+    });
+    var err = mk('p', 'err'); err.setAttribute('role', 'alert'); frm.appendChild(err);
+    var row = mk('div', 'actions');
+    var cancel = mk('button', 'ghost', 'Annuler'); cancel.type = 'button';
+    cancel.addEventListener('click', function () { dlg.close(); });
+    var ok = mk('button', 'primary', okLabel); ok.type = 'submit';
+    row.appendChild(cancel); row.appendChild(ok); frm.appendChild(row);
+    frm.onsubmit = function (e) {
+      e.preventDefault();
+      var vals = {};
+      Object.keys(inputs).forEach(function (k) { vals[k] = inputs[k].value.trim(); });
+      var msg = onOk(vals);
+      if (msg) err.textContent = msg; else dlg.close();
+    };
+    dlg.showModal();
+    inputs[fields[0].key].focus();
+  }
+
+  /* ---------- Raccourcis ---------- */
+  var DEFAULTS = [
+    { name: 'YouTube', url: 'https://www.youtube.com' },
+    { name: 'Gmail', url: 'https://mail.google.com' },
+    { name: 'GitHub', url: 'https://github.com' },
+    { name: 'ChatGPT', url: 'https://chatgpt.com' }
+  ];
+  var shortcuts = store.get('ntp:shortcuts', null);
+  if (!Array.isArray(shortcuts)) { shortcuts = DEFAULTS.slice(); store.set('ntp:shortcuts', shortcuts); }
+  var list = $('#shortcuts');
+
+  function saveShortcuts() { store.set('ntp:shortcuts', shortcuts); renderShortcuts(); }
+  function shortcutForm(i) {
+    var s = i == null ? {} : shortcuts[i];
+    openForm(i == null ? 'Ajouter un raccourci' : 'Modifier le raccourci', [
+      { key: 'name', label: 'Nom', value: s.name, required: true, max: 30 },
+      { key: 'url', label: 'Adresse', value: s.url, placeholder: 'exemple.com', required: true, max: 300 }
+    ], i == null ? 'Ajouter' : 'Enregistrer', function (v) {
+      var url = normUrl(v.url);
+      if (!url) return 'Adresse invalide.';
+      if (i == null) shortcuts.push({ name: v.name, url: url }); else shortcuts[i] = { name: v.name, url: url };
+      saveShortcuts();
+    });
+  }
+
+  function renderShortcuts() {
+    list.textContent = '';
+    shortcuts.forEach(function (s, i) {
+      var tile = mk('div', 'tile');
+      var a = mk('a'); a.href = s.url;
+      a.appendChild(icon(s.name, s.url)); a.appendChild(mk('span', 'name', s.name));
+      tile.appendChild(a);
+      tile.appendChild(miniBtn('del ed', '\u270e', 'Modifier ' + s.name, function () { shortcutForm(i); }));
+      tile.appendChild(miniBtn('del', '\u00d7', 'Supprimer ' + s.name, function () { shortcuts.splice(i, 1); saveShortcuts(); }));
+      list.appendChild(tile);
+    });
+    var add = mk('div', 'tile');
+    var b = mk('button', 'add'); b.type = 'button';
+    b.appendChild(mk('span', 'ico', '+')); b.appendChild(mk('span', 'name', 'Ajouter'));
+    b.addEventListener('click', function () { shortcutForm(null); });
+    add.appendChild(b); list.appendChild(add);
+  }
+
+  /* ---------- Catalogue modifiable : groupes et sites ---------- */
+  var DEFAULT_CATALOG = [
+    ['Productivité et fichiers', [
+      ['iLovePDF', 'https://www.ilovepdf.com', 'Outils PDF en ligne'],
+      ['Photopea', 'https://www.photopea.com', 'Éditeur d\u2019images dans le navigateur'],
+      ['Excalidraw', 'https://excalidraw.com', 'Tableau blanc et schémas'],
+      ['DeepL', 'https://www.deepl.com/translator', 'Traduction précise'],
+      ['TinyPNG', 'https://tinypng.com', 'Compression PNG et JPEG']
+    ]],
+    ['Développement et tech', [
+      ['JSON Formatter', 'https://jsonformatter.org', 'Valider et formater du JSON'],
+      ['Regex101', 'https://regex101.com', 'Tester les expressions régulières'],
+      ['CyberChef', 'https://gchq.github.io/CyberChef/', 'Encodage, hachage, conversions'],
+      ['Transform.tools', 'https://transform.tools', 'Convertir entre formats de code'],
+      ['Crontab.guru', 'https://crontab.guru', 'Lire et écrire du cron']
+    ]],
+    ['Médias et audio', [
+      ['Remove.bg', 'https://www.remove.bg', 'Supprimer le fond d\u2019une image'],
+      ['Squoosh', 'https://squoosh.app', 'Compresser et convertir images'],
+      ['TwistedWave', 'https://twistedwave.com/online', 'Éditeur audio en ligne'],
+      ['Cobalt', 'https://cobalt.tools', 'Télécharger audio et vidéo']
+    ]]
+  ];
+  function defaultGroups() {
+    return DEFAULT_CATALOG.map(function (g) {
+      return { name: g[0], sites: g[1].map(function (t) { return { name: t[0], url: t[1], desc: t[2] }; }) };
+    });
+  }
+  var groups = store.get('ntp:groups', null);
+  if (!Array.isArray(groups)) groups = defaultGroups();
+  function saveGroups() { store.set('ntp:groups', groups); renderCatalog(); }
+
+  var activeTab = -1; /* -1 = tous les groupes, sinon index du groupe */
+  /* Les groupes 1 et 2 ont chacun leur conteneur, les suivants vont dans le 3e : les pubs restent fixes entre les deux */
+  var holders = [$('#grp-1'), $('#grp-2'), $('#grp-3')];
+  var tabsBox = $('#tabs'), filter = $('#filter'), emptyMsg = $('#empty');
+
+  function groupForm(gi) {
+    var g = gi == null ? {} : groups[gi];
+    openForm(gi == null ? 'Nouveau groupe' : 'Renommer le groupe',
+      [{ key: 'name', label: 'Nom du groupe', value: g.name, required: true, max: 40 }],
+      gi == null ? 'Créer' : 'Enregistrer',
+      function (v) {
+        if (gi == null) groups.push({ name: v.name, sites: [] }); else g.name = v.name;
+        saveGroups();
+      });
+  }
+  function siteForm(gi, si) {
+    var s = si == null ? {} : groups[gi].sites[si];
+    openForm(si == null ? 'Ajouter un site' : 'Modifier le site', [
+      { key: 'name', label: 'Nom', value: s.name, required: true, max: 30 },
+      { key: 'url', label: 'Adresse', value: s.url, placeholder: 'exemple.com', required: true, max: 300 },
+      { key: 'desc', label: 'Description courte', value: s.desc, max: 40 }
+    ], si == null ? 'Ajouter' : 'Enregistrer', function (v) {
+      var url = normUrl(v.url);
+      if (!url) return 'Adresse invalide.';
+      var site = { name: v.name, url: url, desc: v.desc };
+      if (si == null) groups[gi].sites.push(site); else groups[gi].sites[si] = site;
+      saveGroups();
+    });
+  }
+
+  function renderCatalog() {
+    var term = filter.value.trim().toLowerCase(), shown = 0;
+    if (activeTab >= groups.length) activeTab = -1;
+    holders.forEach(function (h) { h.textContent = ''; });
+
+    tabsBox.textContent = '';
+    [['Tous', -1]].concat(groups.map(function (g, i) { return [g.name, i]; })).forEach(function (t) {
+      var b = mk('button', '', t[0]); b.type = 'button';
+      b.setAttribute('aria-pressed', t[1] === activeTab);
+      b.addEventListener('click', function () { activeTab = t[1]; renderCatalog(); });
+      tabsBox.appendChild(b);
+    });
+
+    groups.forEach(function (g, gi) {
+      if (activeTab !== -1 && activeTab !== gi) return;
+      var sec = mk('section', 'cat');
+      var head = mk('div', 'ghead');
+      head.appendChild(mk('h2', '', g.name));
+      var tools = mk('div', 'gtools');
+      tools.appendChild(miniBtn('ghost sm', 'Ajouter un site', 'Ajouter un site à ' + g.name, function () { siteForm(gi); }));
+      tools.appendChild(miniBtn('ghost sm', 'Renommer', 'Renommer ' + g.name, function () { groupForm(gi); }));
+      tools.appendChild(miniBtn('ghost sm', 'Supprimer', 'Supprimer ' + g.name, function () {
+        if (confirm('Supprimer le groupe « ' + g.name + ' » et tous ses sites ?')) { groups.splice(gi, 1); activeTab = -1; saveGroups(); }
+      }));
+      head.appendChild(tools); sec.appendChild(head);
+
+      var grid = mk('div', 'grid'), count = 0;
+      g.sites.forEach(function (s, si) {
+        if (term && (s.name + ' ' + (s.desc || '')).toLowerCase().indexOf(term) < 0) return;
+        count++;
+        var card = mk('div', 'card');
+        var a = mk('a', 'link'); a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        var txt = mk('span', 'txt'); txt.appendChild(mk('b', '', s.name));
+        if (s.desc) txt.appendChild(mk('span', 'd', s.desc));
+        a.appendChild(icon(s.name, s.url)); a.appendChild(txt);
+        var mini = mk('span', 'cmini');
+        mini.appendChild(miniBtn('mini', '\u270e', 'Modifier ' + s.name, function () { siteForm(gi, si); }));
+        mini.appendChild(miniBtn('mini', '\u00d7', 'Supprimer ' + s.name, function () { g.sites.splice(si, 1); saveGroups(); }));
+        card.appendChild(a); card.appendChild(mini); grid.appendChild(card);
+      });
+      if (term && !count) return; /* pendant une recherche, on masque les groupes sans résultat */
+      shown += count;
+      sec.appendChild(grid);
+      if (!g.sites.length && !term) grid.appendChild(mk('p', 'empty-g', 'Aucun site dans ce groupe.'));
+      holders[Math.min(gi, 2)].appendChild(sec);
+    });
+
+    var plain = activeTab === -1 && !term;
+    $('#ad-cat-1').hidden = !plain; $('#ad-cat-2').hidden = !plain;
+    emptyMsg.hidden = shown > 0 || (!term && groups.length > 0);
+    emptyMsg.textContent = term ? 'Aucun site ne correspond.' : 'Aucun groupe. Créez-en un avec « Nouveau groupe ».';
+  }
+
+  filter.addEventListener('input', renderCatalog);
+  $('#newGroup').addEventListener('click', function () { groupForm(null); });
+  $('#reset').addEventListener('click', function () {
+    if (confirm('Rétablir le catalogue par défaut ? Vos groupes et sites seront remplacés.')) { groups = defaultGroups(); activeTab = -1; saveGroups(); }
+  });
+
+  /* ---------- Consentement et publicités ----------
+     Aucun script publicitaire ne s'exécute avant l'accord du visiteur.
+     Le choix est mémorisé ; "Gérer les cookies" (pied de page) permet de le changer. */
+  var banner = $('#consent');
+  function activateAds() {
+    document.querySelectorAll('script[type="text/plain"][data-consent="ads"]').forEach(function (old) {
+      var sc = document.createElement('script');
+      Array.prototype.forEach.call(old.attributes, function (a) { if (a.name !== 'type') sc.setAttribute(a.name, a.value); });
+      sc.text = old.text;
+      old.replaceWith(sc);
+    });
+  }
+  function setConsent(v) {
+    var was = store.get('ntp:consent', null);
+    store.set('ntp:consent', v);
+    banner.hidden = true;
+    /* Retrait du consentement : on recharge pour couper les scripts déjà lancés */
+    if (v === 'denied' && was === 'granted') { location.reload(); return; }
+    root.dataset.ads = v === 'granted' ? 'on' : 'off';
+    if (v === 'granted') activateAds();
+  }
+  var consent = store.get('ntp:consent', null);
+  root.dataset.ads = consent === 'granted' ? 'on' : 'off';
+  if (consent === 'granted') activateAds(); else if (consent !== 'denied') banner.hidden = false;
+  $('#cYes').addEventListener('click', function () { setConsent('granted'); });
+  $('#cNo').addEventListener('click', function () { setConsent('denied'); });
+  $('#cManage').addEventListener('click', function () { banner.hidden = false; });
+
+  renderShortcuts();
+  renderCatalog();
+
+})();
+</script>
+</body>
+</html>
